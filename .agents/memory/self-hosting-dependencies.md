@@ -68,6 +68,18 @@ existing host data and uploads, and never restore the old export database over
 the live database. Third-party document storage must use host-owned persistent
 storage rather than assuming the Replit storage sidecar is available.
 
+Production advertisement uploads must not silently fall back to release-local
+storage when a durable ad folder has not been configured.
+
+**Why:** The live advertising records survived while their uploaded artwork
+disappeared. Re-uploading into another disposable container only repeats the
+failure. A named folder or environment variable alone does not prove persistence.
+
+**How to apply:** Require explicit production ad-storage configuration, explain
+the missing setup to the administrator, and verify a host-owned volume survives
+redeployment. Restore missing artwork only from the corresponding supplied
+original or backup; keep existing destinations, targeting and schedules.
+
 ## Data location gotchas (learned July 2026)
 The user confirmed on 2026-10-14 that quoteus.ca is hosted on Hostinger.
 The user's Hostinger screenshot confirmed VPS hosting with Dokploy on Ubuntu

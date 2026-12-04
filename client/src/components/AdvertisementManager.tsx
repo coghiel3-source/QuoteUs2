@@ -462,7 +462,12 @@ const AdvertisementManager = forwardRef<AdvertisementManagerHandle, Advertisemen
         setShowReloadHint(true);
         toast({ title: "Success", description: "File uploaded successfully" });
       } else {
-        toast({ title: "Error", description: "Failed to upload file", variant: "destructive" });
+        const data = await res.json().catch(() => null);
+        toast({
+          title: "Upload failed",
+          description: data?.error || data?.message || "Failed to upload file",
+          variant: "destructive",
+        });
       }
     } catch (error) {
       toast({ title: "Error", description: "Failed to upload file", variant: "destructive" });

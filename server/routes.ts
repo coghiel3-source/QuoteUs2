@@ -18,6 +18,7 @@ import { persistLocalFileToStorage, persistBufferToStorage, readFileFromAnyPath 
 import { completedSignerRecords, completionCopyMessage, isDuplicateSigningSubmission, sendCompletionNotifications, validateSigningResponses, type SigningField, type SigningResponse } from "./signingCompletion";
 import { renderCompletedPdf } from "./completedPdf";
 import { renderRgEligibilityHtml, renderRgEligibilityText } from "@shared/rgInvoiceEligibility";
+import { createAdMediaUpload } from "./adMedia";
 
 const COMPLETION_CC = "rgprocessing@quoteus.ca";
 const escapeEmailHtml = (value: string) => value.replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
@@ -309,30 +310,7 @@ if (!fs.existsSync(uploadDir)) {
   fs.mkdirSync(uploadDir, { recursive: true });
 }
 
-const adUploadStorage = multer.diskStorage({
-  destination: (req, file, cb) => {
-    cb(null, uploadDir);
-  },
-  filename: (req, file, cb) => {
-    const uniqueSuffix = Date.now() + "-" + Math.round(Math.random() * 1e9);
-    const ext = path.extname(file.originalname);
-    cb(null, `ad-${uniqueSuffix}${ext}`);
-  },
-});
-
-const adUpload = multer({
-  storage: adUploadStorage,
-  limits: { fileSize: 50 * 1024 * 1024 }, // 50MB max
-  fileFilter: (req, file, cb) => {
-    const allowedTypes = /jpeg|jpg|png|gif|webp|mp4|webm|mov/;
-    const extname = allowedTypes.test(path.extname(file.originalname).toLowerCase());
-    const mimetype = allowedTypes.test(file.mimetype);
-    if (extname && mimetype) {
-      return cb(null, true);
-    }
-    cb(new Error("Only image and video files are allowed"));
-  },
-});
+const adUpload = createAdMediaUpload();
 
 const binderUploadStorage = multer.diskStorage({
   destination: (req, file, cb) => {
@@ -3122,7 +3100,7 @@ export async function registerRoutes(
   });
 
   // File upload for advertisements
-  app.post("/api/admin/advertisements/upload", adUpload.single("file"), async (req, res) => {
+  app.post("/api/admin/advertisements/upload", adUpload, async (req, res) => {
     try {
       if (!req.file) {
         return res.status(400).json({ error: "No file uploaded" });

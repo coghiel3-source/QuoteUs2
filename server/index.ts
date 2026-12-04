@@ -7,6 +7,7 @@ import { getStripeSync } from "./stripeClient";
 import { WebhookHandlers } from "./webhookHandlers";
 import { setupGoogleAuth } from "./googleAuth";
 import { seoDirectives, sitemapXml } from "./seo";
+import { servePersistentAdMedia, serveRecoveredAdMedia } from "./adMedia";
 
 const app = express();
 const httpServer = createServer(app);
@@ -88,6 +89,7 @@ app.post(
 // Serve uploaded files (ads, etc.) directly from the uploads directory
 import path from "path";
 const uploadsDir = path.join(process.cwd(), "client", "public", "uploads");
+app.use("/uploads", servePersistentAdMedia());
 app.use("/uploads", express.static(uploadsDir, {
   setHeaders: (res, filePath) => {
     if (filePath.startsWith(path.join(uploadsDir, "doc-signatures") + path.sep)) {
@@ -95,6 +97,7 @@ app.use("/uploads", express.static(uploadsDir, {
     }
   },
 }));
+app.use("/uploads", serveRecoveredAdMedia());
 // Restore this specific lost advertisement using the supplied original.
 // Do not return unrelated placeholder artwork for other missing files.
 app.get("/uploads/ad-1793151975374-218409617.png", (_req, res) => {
