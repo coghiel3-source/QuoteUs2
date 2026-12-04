@@ -1,5 +1,5 @@
 import type { Request, Response, NextFunction, RequestHandler } from "express";
-import { canonicalUrl, classifyPage, publicPages, SEO_IMAGE, SEO_ORIGIN } from "../shared/seo";
+import { canonicalUrl, classifyPage, publicPages, SEO_IMAGE, SEO_ORIGIN, PUBLIC_ROBOTS, structuredDataForPage } from "../shared/seo";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import RentGuaranteeGuidePage from "../client/src/pages/RentGuaranteeGuide";
@@ -26,7 +26,7 @@ export function renderPageHtml(template: string, path: string, content?: string)
   const title = page?.title ?? (kind === "private" ? "QuoteUs.ca | Account" : "Page Not Found | QuoteUs.ca");
   const description = page?.description ?? (kind === "private" ? "QuoteUs.ca account page." : "This page could not be found.");
   const canonical = page ? `<link rel="canonical" href="${escapeHtml(canonicalUrl(path))}" />` : "";
-  const robots = page ? "index, follow" : noindex;
+  const robots = page ? PUBLIC_ROBOTS : noindex;
   const tags = [
     `<title>${escapeHtml(title)}</title>`,
     `<meta name="description" content="${escapeHtml(description)}" />`,
@@ -34,6 +34,7 @@ export function renderPageHtml(template: string, path: string, content?: string)
     canonical,
     `<meta property="og:type" content="website" />`,
     `<meta property="og:site_name" content="QuoteUs.ca" />`,
+    `<meta property="og:locale" content="en_CA" />`,
     `<meta property="og:title" content="${escapeHtml(title)}" />`,
     `<meta property="og:description" content="${escapeHtml(description)}" />`,
     ...(page ? [`<meta property="og:url" content="${escapeHtml(canonicalUrl(path))}" />`] : []),
@@ -42,13 +43,7 @@ export function renderPageHtml(template: string, path: string, content?: string)
     `<meta name="twitter:title" content="${escapeHtml(title)}" />`,
     `<meta name="twitter:description" content="${escapeHtml(description)}" />`,
     `<meta name="twitter:image" content="${SEO_IMAGE}" />`,
-    ...(page ? [`<script id="seo-structured-data" type="application/ld+json">${JSON.stringify({
-      "@context": "https://schema.org",
-      "@graph": [
-        { "@type": "Organization", name: "QuoteUs.ca", url: SEO_ORIGIN },
-        { "@type": "WebSite", name: "QuoteUs.ca", url: SEO_ORIGIN },
-      ],
-    }).replace(/</g, "\\u003c")}</script>`] : []),
+    ...(page ? [`<script id="seo-structured-data" type="application/ld+json">${JSON.stringify(structuredDataForPage(path)).replace(/</g, "\\u003c")}</script>`] : []),
   ].join("\n");
   let html = template.replace("</head>", `${tags}\n</head>`);
   // Content comes exclusively from our React renderer, never from the request.

@@ -36,3 +36,14 @@ accompany download failures; do not assume an npm version upgrade is the fix.
 Use canonical public URLs for the same approved versions and preserve integrity
 hashes. Leave Replit's configured package-security registry intact for local
 installation and never use URL normalization to bypass a blocked package.
+
+Treat remote build and startup hooks as untrusted until their changes are inspected.
+
+**Why:** A remote history rewrite introduced obfuscated executable additions into
+ordinary startup and CSS configuration files. Running a routine build before
+review could have executed them with the host's environment available.
+
+**How to apply:** Inspect changes to scripts, lifecycle hooks and build config
+before running installs or builds after a remote merge. Preserve legitimate host
+configuration, obtain approval for suspicious-code removal, and do not claim that
+cleaning source proves previously used credentials were unaffected.
