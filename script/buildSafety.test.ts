@@ -37,3 +37,27 @@ test("local environment files stay excluded from Git", () => {
   assert.ok(rules.includes(".env"));
   assert.ok(rules.includes(".env.*"));
 });
+
+test("client source does not depend on workspace-only attachments", () => {
+  function checkDirectory(directory: string) {
+    for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
+      const filename = `${directory}/${entry.name}`;
+      if (entry.isDirectory()) {
+        checkDirectory(filename);
+      } else if (/\.(?:tsx?|jsx?|css)$/.test(entry.name)) {
+        assert.doesNotMatch(
+          fs.readFileSync(filename, "utf8"),
+          /(?:@assets\/|attached_assets\/)/,
+          `${filename} must use committed application assets, not workspace attachments`,
+        );
+      }
+    }
+  }
+  checkDirectory("client/src");
+  for (const filename of [
+    "client/src/assets/quoteus-logo.png",
+    "client/src/assets/home-hero.jpg",
+  ]) {
+    assert.ok(fs.statSync(filename).size > 0, `${filename} must be included in the build`);
+  }
+});

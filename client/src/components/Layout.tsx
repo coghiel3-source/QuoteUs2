@@ -6,7 +6,7 @@ import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import logoImage from "@assets/FullLogo_Transparent_1769748805647.png";
+import logoImage from "@/assets/quoteus-logo.png";
 import AIMascotChat from "./AIMascotChat";
 import { trackEvent } from "@/lib/analytics";
 import ServiceDiscovery from "./ServiceDiscovery";

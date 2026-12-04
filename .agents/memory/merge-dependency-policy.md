@@ -58,3 +58,15 @@ changed enough to explain the failure.
 **How to apply:** Run the configured post-merge setup after reconciling a changed
 lockfile. Correct the affected type contracts rather than suppressing the check
 or loosening runtime validation.
+
+Check third-party deployment builds using only Git-tracked files, not the full
+workspace.
+
+**Why:** Local production builds succeeded because uploaded branding images were
+present on disk, but the attachment directory was globally ignored by Git.
+Hostinger's fresh checkout could not resolve those imports.
+
+**How to apply:** Keep required application artwork in committed asset folders.
+For asset-related deployment failures, build a staged or committed repository
+snapshot without workspace-only attachments; a passing warm-workspace build
+alone does not establish that the deployable source is complete.
