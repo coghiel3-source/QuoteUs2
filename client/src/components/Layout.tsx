@@ -9,6 +9,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import logoImage from "@assets/FullLogo_Transparent_1769748805647.png";
 import AIMascotChat from "./AIMascotChat";
 import { trackEvent } from "@/lib/analytics";
+import ServiceDiscovery from "./ServiceDiscovery";
 
 function safeTrackEvent(...args: Parameters<typeof trackEvent>) {
   try {
@@ -164,6 +165,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
       {/* Main Content */}
       <main className="flex-1">
         {children}
+        <ServiceDiscovery path={location} />
       </main>
 
       {/* Footer */}

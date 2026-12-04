@@ -5,7 +5,8 @@ import os from "node:os";
 import path from "node:path";
 import express from "express";
 import { redirectIndexHtml, renderPageHtml, seoDirectives, serveSeoHtml, sitemapXml } from "./seo";
-import { canonicalUrl, classifyPage, publicPages, SEO_ORIGIN } from "../shared/seo";
+import { canonicalUrl, classifyPage, publicPages, SEO_ORIGIN, structuredDataForPage } from "../shared/seo";
+import { serviceFacts } from "../shared/serviceDiscovery";
 import type { Request, Response } from "express";
 
 const template = fs.readFileSync(new URL("../client/index.html", import.meta.url), "utf8");
@@ -79,6 +80,40 @@ test("HTML escapes metadata and structured data cannot break script", () => {
     assert.ok(!result.includes('</script><img src=x'));
   } finally {
     delete publicPages[path];
+  }
+});
+
+test("service structured data describes public quote requests without invented sales claims", () => {
+  for (const [path, service] of Object.entries(serviceFacts)) {
+    const data = structuredDataForPage(path)!;
+    const graph = data["@graph"];
+    const entry = graph.find(node => node["@type"] === "Service");
+    assert.equal(entry?.description, service.summary);
+    assert.equal(entry?.name, service.name);
+    assert.equal(entry?.url, canonicalUrl(path));
+    const html = renderPageHtml(template, path).html;
+    const match = html.match(/<script id="seo-structured-data" type="application\/ld\+json">(.*?)<\/script>/s);
+    assert.ok(match);
+    assert.deepEqual(JSON.parse(match[1]), data);
+    assert.match(html, /max-image-preview:large/);
+    assert.match(html, /max-snippet:-1/);
+    assert.match(html, /og:locale" content="en_CA/);
+    assert.doesNotMatch(JSON.stringify(data), /aggregateRating|priceCurrency|InsuranceAgency|award|reviewRating/);
+  }
+  for (const path of ["/admin", "/invoice-sign/private", "/missing", "constructor"]) {
+    assert.equal(structuredDataForPage(path), undefined);
+    assert.doesNotMatch(renderPageHtml(template, path).html, /seo-structured-data/);
+  }
+});
+
+test("AI search crawler group preserves the wildcard group's private file restrictions", () => {
+  const robots = fs.readFileSync(new URL("../client/public/robots.txt", import.meta.url), "utf8");
+  const groups = robots.split(/User-agent: /).slice(1);
+  for (const agent of ["*", "OAI-SearchBot"]) {
+    const group = groups.find(group => group.startsWith(`${agent}\n`));
+    assert.ok(group, agent);
+    assert.match(group, /Allow: \//);
+    for (const prefix of ["/api/", "/uploads/", "/objects/"]) assert.ok(group.includes(`Disallow: ${prefix}`));
   }
 });
 

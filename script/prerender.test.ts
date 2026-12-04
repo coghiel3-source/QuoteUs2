@@ -6,6 +6,7 @@ import path from "node:path";
 import { publicPages } from "../shared/seo";
 import { serveStatic } from "../server/static";
 import { renderPageHtml } from "../server/seo";
+import { serviceFacts, marketplaceDisclosure } from "../shared/serviceDiscovery";
 
 const template = fs.readFileSync("dist/public/index.html", "utf8");
 const pages = JSON.parse(fs.readFileSync("dist/public-pages.json", "utf8"));
@@ -58,6 +59,19 @@ test("the resource centre links to existing resources and quote form targets in 
   assert.match(pages["/rent-guarantee"], /href="\/rent-clock"/);
   assert.match(pages["/"], /href="\/guides"/);
   assert.equal(renderPageHtml(template, "/guides/ontario-auto-insurance-g2-licence").status, 404);
+});
+
+test("service summaries and disclosure are visible in initial HTML, not just structured data", () => {
+  for (const [path, facts] of Object.entries(serviceFacts)) {
+    assert.ok(pages[path].includes(facts.summary), path);
+    assert.ok(pages[path].includes(marketplaceDisclosure), path);
+    assert.match(pages[path], /id="service-details-title"/);
+    assert.match(pages[path], /href="\/guides"/);
+    assert.match(pages[path], /href="\/contact"/);
+  }
+  for (const path of ["/", "/guides", "/rent-clock"]) {
+    assert.doesNotMatch(pages[path], /id="service-details-title"/);
+  }
 });
 
 test("production static handler serves public HTML and preserves route boundaries", async () => {

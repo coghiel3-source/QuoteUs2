@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { useLocation } from "wouter";
-import { canonicalUrl, classifyPage, publicPages, SEO_IMAGE, SEO_ORIGIN } from "@shared/seo";
+import { canonicalUrl, classifyPage, publicPages, SEO_IMAGE, PUBLIC_ROBOTS, structuredDataForPage } from "@shared/seo";
 
 function upsertMeta(attr: "name" | "property", key: string, content: string) {
   let el = document.head.querySelector<HTMLMetaElement>(`meta[${attr}="${key}"]`);
@@ -22,7 +22,7 @@ export function SeoNavigation() {
     const description = page?.description ?? (kind === "private" ? "QuoteUs.ca account page." : "This page could not be found.");
     document.title = title;
     upsertMeta("name", "description", description);
-    upsertMeta("name", "robots", page ? "index, follow" : "noindex, nofollow");
+    upsertMeta("name", "robots", page ? PUBLIC_ROBOTS : "noindex, nofollow");
     const canonical = document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]');
     if (page) {
       const link = canonical || document.createElement("link");
@@ -35,6 +35,7 @@ export function SeoNavigation() {
     upsertMeta("property", "og:title", title);
     upsertMeta("property", "og:description", description);
     upsertMeta("property", "og:image", SEO_IMAGE);
+    upsertMeta("property", "og:locale", "en_CA");
     upsertMeta("name", "twitter:title", title);
     upsertMeta("name", "twitter:description", description);
     upsertMeta("name", "twitter:image", SEO_IMAGE);
@@ -46,13 +47,7 @@ export function SeoNavigation() {
       const script = document.createElement("script");
       script.id = "seo-structured-data";
       script.type = "application/ld+json";
-      script.textContent = JSON.stringify({
-        "@context": "https://schema.org",
-        "@graph": [
-          { "@type": "Organization", name: "QuoteUs.ca", url: SEO_ORIGIN },
-          { "@type": "WebSite", name: "QuoteUs.ca", url: SEO_ORIGIN },
-        ],
-      });
+      script.textContent = JSON.stringify(structuredDataForPage(location));
       document.head.appendChild(script);
     }
   }, [location]);
