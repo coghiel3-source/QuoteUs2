@@ -9,6 +9,8 @@
     "build": "tsx script/build.ts",
     "start": "NODE_ENV=production node dist/index.cjs",
     "check": "tsc",
+    "smoke:public": "tsx scripts/public-host-smoke.ts",
+    "test:smoke:public": "tsx --test scripts/public-host-smoke.test.ts",
     "db:push": "drizzle-kit push"
   },
   "dependencies": {

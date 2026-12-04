@@ -16,6 +16,48 @@ adds a dependency and not all crawlers execute JavaScript.
 
 ## Priority 1 — hosting administrator
 
+### Repeatable pre/post-release public-host check
+
+From the current source checkout with Node 20+ and dependencies installed:
+
+```sh
+npm run test:smoke:public   # offline fixtures; no requests to production
+npm run smoke:public       # BEFORE hosting/DNS/certificate/code changes
+# Apply the separately approved release, then run the same check:
+npm run smoke:public       # AFTER the release
+```
+
+Keep the timestamped before/after output in the release record. Exit 0 means all
+checks passed; exit 1 means a live check failed; exit 2 means usage/configuration
+failed. A pre-existing failure is not a passing release gate: compare both runs
+and ask the host administrator to resolve remaining failures. Re-run from an
+independent network when investigating DNS propagation or network-specific errors.
+
+The script checks HTTP and HTTPS on quoteus.ca and www.quoteus.ca using verified
+TLS (trusted chain, validity and hostname; no insecure option). Each noncanonical
+URL must return a single 301/308 directly to the HTTPS apex, retaining the full
+path and encoded query, including repeated parameters. It deliberately does not
+follow redirects, so loops, intermediate hops and unsafe destinations fail.
+
+Every route in shared/seo.ts is checked against its exact title and canonical in
+the initial HTML. Campaign coverage explicitly includes /rent-clock,
+/rent-guarantee and /rent-guarantee-guide. Test query strings must not appear in
+canonical URLs. Robots must be text/plain with a User-agent and the canonical
+sitemap declaration; sitemap must be XML containing exactly the public registry
+URLs (no duplicate, private, foreign-host or omitted URLs). A fixed nonexistent
+URL must give a real 404 at the apex and preserve its path through host redirects.
+
+This is bounded, read-only infrastructure coverage: at most four simultaneous
+GETs, a 10-second absolute deadline per request and a 2 MiB response limit.
+It sends no credentials, retains no cookies, submits no forms, requests no
+customer/token/API routes, and never changes DNS or hosting. Response bodies,
+headers and redirect destinations are not printed; reports contain only known
+public check labels and sanitized failure reasons. No arbitrary host/path or TLS
+override is accepted. Response sitemap URLs are compared, never crawled.
+The fixture command tests failures and timeouts without production access.
+This does not test hydration, no-JavaScript visibility, enquiry submission,
+certificate expiry forecasting, or every network's DNS cache.
+
 1. Check DNS for both quoteus.ca and www.quoteus.ca.
 2. Install a trusted certificate covering BOTH names and the complete chain.
    A www redirect cannot fix a certificate error: TLS negotiation occurs first.
