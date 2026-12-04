@@ -72,3 +72,20 @@ Only supported flat `ad-*` image/video filenames are served from the new folder.
 Neither a successful workspace build nor a GitHub push proves the Hostinger
 volume exists. Exact live revision and storage persistence need confirmation
 on the Hostinger application.
+
+## Upload and display checks
+
+- New uploads are checked for size, recognizable image/video header bytes and
+  readability, then flushed to disk before a success response. These basic
+  checks are not a full media decoder or malware scan.
+- The admin editor independently checks the returned media URL with an uncached
+  HEAD request before replacing its current image. It only reports verified
+  upload success after that check; the administrator must still Save the ad.
+- A failed new upload does not delete the previous artwork or change the saved
+  advertisement. Only that failed new temporary file is discarded.
+- Visitors do not receive technical ad-loading messages. If individual artwork
+  cannot load, the actual advertiser's name and existing link remain available,
+  rather than showing an unrelated QuoteUs advertisement or a broken-image icon.
+  Updated image URLs reset the tile's previous load-failure state.
+- Real upload and storage failures remain visible to administrators. Hiding
+  those failures would falsely suggest that the artwork had been saved safely.

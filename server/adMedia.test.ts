@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
-import { mkdtemp, mkdir, readFile, writeFile, rm, symlink } from "node:fs/promises";
+import { mkdtemp, mkdir, readFile, writeFile, rm, symlink, readdir } from "node:fs/promises";
+import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { once } from "node:events";
@@ -108,6 +109,25 @@ test("ad upload, persistent reads and legacy fallback survive an application rep
         assert.equal((await fetch(`${base}/upload`, { method: "POST", body })).status, 400);
       }
       assert.equal((await fetch(`${base}/health`)).status, 200);
+    });
+    await t.test("rejects empty or disguised image bytes and discards only failed new uploads", async () => {
+      const before = await readdir(volume);
+      for (const bytes of [Buffer.alloc(0), Buffer.from("<html>not an image</html>")]) {
+        const response = await fetch(`${base}/upload`, { method: "POST", body: uploadBody("fake.png", "image/png", bytes) });
+        assert.equal(response.status, 400);
+      }
+      assert.deepEqual(await readdir(volume), before);
+      assert.deepEqual(await readFile(path.join(volume, path.basename(mediaUrl))), png);
+    });
+    await t.test("storage verification failure never reports success or removes the previous image", async st => {
+      const before = await readdir(volume);
+      st.mock.method(fs.promises, "open", async () => { throw new Error("Simulated verification failure"); });
+      const response = await fetch(`${base}/upload`, { method: "POST", body: uploadBody() });
+      assert.equal(response.status, 503);
+      assert.match((await response.json()).error, /existing advertisement has not been changed/);
+      st.mock.restoreAll();
+      assert.deepEqual(await readdir(volume), before);
+      assert.deepEqual(await readFile(path.join(volume, path.basename(mediaUrl))), png);
     });
     await t.test("unconfigured production upload fails clearly, leaving the server running", async () => {
       const unconfigured = await start({ env: { NODE_ENV: "production", AD_MEDIA_STORAGE_DIR: "" }, cwd: release });

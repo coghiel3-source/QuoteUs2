@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, useMemo, useCallback, type MouseEvent } from "react";
-import { X, RefreshCw } from "lucide-react";
+import { X } from "lucide-react";
 
 interface Advertisement {
   id: string;
@@ -87,6 +87,7 @@ function AdTile({
   onAdClick: (e: MouseEvent, ad: Advertisement) => void;
 }) {
   const [mediaError, setMediaError] = useState(false);
+  useEffect(() => setMediaError(false), [ad.mediaUrl, ad.mediaType]);
   const maxH = adCount === 1 ? "400px" : "240px";
   const textSize = adCount === 1 ? "text-sm md:text-base" : "text-xs md:text-sm";
 
@@ -99,20 +100,13 @@ function AdTile({
     >
       <div className="relative">
         {mediaError ? (
-          /* Branded fallback — always shows an image when ad media fails */
+          /* Keep the actual advertiser's link without a broken image or error. */
           <div
             className="flex flex-col items-center justify-center gap-3"
             style={{ height: "160px", background: "linear-gradient(135deg, #1e3a5f 0%, #2d5986 100%)" }}
           >
-            <img
-              src="/logo.png"
-              alt="QuoteUs.ca"
-              className="h-12 w-auto object-contain"
-              style={{ filter: "brightness(0) invert(1)", opacity: 0.9 }}
-              onError={(e) => { (e.currentTarget as HTMLImageElement).style.display = "none"; }}
-            />
-            <span className="text-white text-sm font-semibold opacity-80">QuoteUs.ca</span>
-            <span className="text-white text-xs opacity-60">Ontario's Insurance Experts</span>
+            <span className="text-white text-sm font-semibold">{ad.name}</span>
+            {ad.linkUrl && <span className="text-white text-xs underline">Visit website</span>}
           </div>
         ) : ad.mediaType === "image" ? (
           <img
@@ -306,17 +300,8 @@ export default function AdPlacement({ page, className = "", slotLabel = "Sponsor
           </div>
         )}
 
-        {status === "error" && (
-          <div className="rounded-lg border border-dashed border-gray-200 bg-gray-50 flex flex-col items-center justify-center gap-2 py-4" data-testid={`ad-error-${page}`}>
-            <p className="text-xs text-muted-foreground">Ad unavailable</p>
-            <button
-              onClick={loadAds}
-              className="text-xs text-primary hover:underline flex items-center gap-1"
-            >
-              <RefreshCw className="h-3 w-3" /> Retry
-            </button>
-          </div>
-        )}
+        {/* Optional ads must not interrupt visitors with technical load errors.
+            Administrators still receive explicit upload/storage failures. */}
 
         {status === "ready" && displayAds.length > 0 && (
           <>

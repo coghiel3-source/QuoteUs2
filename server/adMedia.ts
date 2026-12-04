@@ -35,6 +35,33 @@ export function serveRecoveredAdMedia(directory = path.resolve("client/public/ad
 }
 
 class StorageConfigurationError extends Error {}
+class InvalidAdMediaError extends Error {}
+
+async function verifyUploadedMedia(file: Express.Multer.File) {
+  const handle = await fs.promises.open(file.path, "r+");
+  try {
+    const stat = await handle.stat();
+    if (!stat.isFile() || stat.size === 0 || stat.size !== file.size) {
+      throw new InvalidAdMediaError("The file upload was incomplete. Please upload the original image or video again.");
+    }
+    const header = Buffer.alloc(32);
+    const { bytesRead } = await handle.read(header, 0, header.length, 0);
+    const bytes = header.subarray(0, bytesRead);
+    const ext = path.extname(file.originalname).toLowerCase();
+    const valid = ext === ".png" ? bytes.subarray(0, 8).equals(Buffer.from("89504e470d0a1a0a", "hex"))
+      : [".jpg", ".jpeg"].includes(ext) ? bytes.subarray(0, 3).equals(Buffer.from("ffd8ff", "hex"))
+      : ext === ".gif" ? ["GIF87a", "GIF89a"].includes(bytes.subarray(0, 6).toString())
+      : ext === ".webp" ? bytes.subarray(0, 4).toString() === "RIFF" && bytes.subarray(8, 12).toString() === "WEBP"
+      : ext === ".webm" ? bytes.subarray(0, 4).equals(Buffer.from("1a45dfa3", "hex"))
+      : ext === ".mp4" ? bytes.subarray(4, 8).toString() === "ftyp"
+      : ext === ".mov" && ["ftyp", "moov", "mdat", "wide"].includes(bytes.subarray(4, 8).toString());
+    if (!valid) throw new InvalidAdMediaError("This file does not contain the expected image or video format. Please upload the original file.");
+    // Report success only after the stored file is readable and flushed.
+    await handle.sync();
+  } finally {
+    await handle.close();
+  }
+}
 
 export function adUploadDirectory({ env = process.env, cwd = process.cwd() }: StorageOptions = {}) {
   const configured = env.AD_MEDIA_STORAGE_DIR?.trim();
@@ -112,8 +139,22 @@ export function createAdMediaUpload(options: StorageOptions = {}): RequestHandle
     },
   }).single("file");
   return (req, res, next) => {
-    upload(req, res, error => {
-      if (!error) return next();
+    upload(req, res, async error => {
+      if (!error) {
+        if (!req.file) return next();
+        try {
+          await verifyUploadedMedia(req.file);
+          return next();
+        } catch (verificationError) {
+          // Only discard this failed new upload; never delete an existing ad.
+          await fs.promises.unlink(req.file.path).catch(() => {});
+          return res.status(verificationError instanceof InvalidAdMediaError ? 400 : 503).json({
+            error: verificationError instanceof InvalidAdMediaError
+              ? verificationError.message
+              : "The uploaded file could not be verified in storage. Your existing advertisement has not been changed.",
+          });
+        }
+      }
       if (error instanceof StorageConfigurationError) return res.status(503).json({ error: error.message });
       if (error instanceof multer.MulterError) {
         return res.status(error.code === "LIMIT_FILE_SIZE" ? 413 : 400).json({

@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef, useCallback, forwardRef, useImperativeHandle, useMemo } from "react";
+import { uploadAdvertisementMedia } from "@/lib/adUpload";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -445,32 +446,19 @@ const AdvertisementManager = forwardRef<AdvertisementManagerHandle, Advertisemen
     if (!file) return;
     
     setUploading(true);
-    const formDataObj = new FormData();
-    formDataObj.append("file", file);
-    
     try {
-      const res = await fetch("/api/admin/advertisements/upload", {
-        method: "POST",
-        body: formDataObj,
-      });
-      
-      if (res.ok) {
-        const data = await res.json();
-        const isVideo = file.type.startsWith("video/");
-        setFormData(prev => ({ ...prev, mediaUrl: data.url, mediaType: isVideo ? "video" : "image" }));
-        setPreviewCacheBust(Date.now());
-        setShowReloadHint(true);
-        toast({ title: "Success", description: "File uploaded successfully" });
-      } else {
-        const data = await res.json().catch(() => null);
-        toast({
-          title: "Upload failed",
-          description: data?.error || data?.message || "Failed to upload file",
-          variant: "destructive",
-        });
-      }
+      const data = await uploadAdvertisementMedia(file);
+      const isVideo = file.type.startsWith("video/");
+      setFormData(prev => ({ ...prev, mediaUrl: data.url, mediaType: isVideo ? "video" : "image" }));
+      setPreviewCacheBust(Date.now());
+      setShowReloadHint(true);
+      toast({ title: "File uploaded and verified", description: "Save the advertisement to keep this change." });
     } catch (error) {
-      toast({ title: "Error", description: "Failed to upload file", variant: "destructive" });
+      toast({
+        title: "Upload not completed",
+        description: error instanceof Error ? error.message : "Your existing advertisement has not been changed. Please try again.",
+        variant: "destructive",
+      });
     } finally {
       setUploading(false);
       if (fileInputRef.current) {

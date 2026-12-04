@@ -47,3 +47,14 @@ review could have executed them with the host's environment available.
 before running installs or builds after a remote merge. Preserve legitimate host
 configuration, obtain approval for suspicious-code removal, and do not claim that
 cleaning source proves previously used credentials were unaffected.
+
+Validate dependency-changing merges against a clean lockfile installation, not
+only the existing workspace dependencies.
+
+**Why:** A type check passed with cached dependencies but failed after a clean
+merge setup exposed stricter form-library types. The source alone had not
+changed enough to explain the failure.
+
+**How to apply:** Run the configured post-merge setup after reconciling a changed
+lockfile. Correct the affected type contracts rather than suppressing the check
+or loosening runtime validation.
