@@ -6,12 +6,13 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Card, CardContent } from "@/components/ui/card";
 import { AlertTriangle, Plus, Trash2, FileWarning, Ban } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
+import type { AutoFormValues } from "@/pages/Auto";
 
 interface DriverHistorySectionProps {
-  control: Control<any>;
-  register: UseFormRegister<any>;
-  setValue: UseFormSetValue<any>;
-  basePath: string; // e.g. "primaryDriver" or "drivers.0"
+  control: Control<AutoFormValues>;
+  register: UseFormRegister<AutoFormValues>;
+  setValue: UseFormSetValue<AutoFormValues>;
+  basePath: "primaryDriver" | `drivers.${number}`;
 }
 
 export function DriverHistorySection({ control, register, setValue, basePath }: DriverHistorySectionProps) {

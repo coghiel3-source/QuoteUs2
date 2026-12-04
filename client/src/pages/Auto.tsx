@@ -116,7 +116,7 @@ const autoSchema = z.object({
   referenceId: z.string().max(12).optional(),
 });
 
-type AutoFormValues = z.infer<typeof autoSchema>;
+export type AutoFormValues = z.infer<typeof autoSchema>;
 
 export default function AutoPage() {
   useSeo({

@@ -8,4 +8,4 @@ node script/check-lockfile-hosts.mjs
 npm ci --include=dev --no-audit --no-fund
 npm run check
 npm run build
-npx --no-install tsx --test server/seo.test.ts script/prerender.test.ts
+npx --no-install tsx --test script/buildSafety.test.ts server/adMedia.test.ts server/seo.test.ts script/prerender.test.ts scripts/public-host-smoke.test.ts
