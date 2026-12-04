@@ -3,4 +3,13 @@ Allow: /
 Disallow: /api/
 Disallow: /uploads/
 Disallow: /objects/
+
+# ChatGPT search discovery. This does not change GPTBot's existing default policy.
+# Keep the same restrictions: a specific bot group does not inherit the * group.
+User-agent: OAI-SearchBot
+Allow: /
+Disallow: /api/
+Disallow: /uploads/
+Disallow: /objects/
+
 Sitemap: https://quoteus.ca/sitemap.xml
