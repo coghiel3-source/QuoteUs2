@@ -1,7 +1,7 @@
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 import { apiRequest } from './api';
 import { trackEvent } from '@/lib/analytics';
-import { isRentClockReferral, trackRentClock } from "./rentClockAnalytics";
+import { isRentClockReferral, referralCampaignId, trackRentClock } from "./rentClockAnalytics";
 import { trackGoogleAdsLead } from "./googleAds";
 import { trackQuoteFunnel } from "./googleTagManager";
 
@@ -136,6 +136,7 @@ export function QuoteProvider({ children }: { children: ReactNode }) {
           postalCode: quoteData.postalCode,
           priority: quoteData.priority || 'Medium',
           source: quoteData.source || 'Web Form',
+          campaign: referralCampaignId(),
           details: quoteData.details || {},
           assignedTo: quoteData.assignedTo,
           referenceId: quoteData.referenceId || undefined,

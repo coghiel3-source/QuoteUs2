@@ -1,5 +1,6 @@
 import { trackEvent } from "./analytics";
 import { trackTagManager } from "./googleTagManager";
+import type { CampaignId } from "@shared/campaignSource";
 
 type Event = "page_view" | "cta_click" | "calculator_used" | "share_success" | "share_fallback"
   | "embed_copy_success" | "embed_copy_fallback" | "province_changed" | "faq_open"
@@ -9,6 +10,11 @@ type Dimensions = { placement?: string; province?: string; mode?: string; questi
 export function isRentClockReferral(): boolean {
   return typeof window !== "undefined" &&
     new URLSearchParams(window.location.search).get("source") === "rent_clock";
+}
+
+/** Allowlisted campaign ID to store with a submitted enquiry; never the raw query string. */
+export function referralCampaignId(): CampaignId | undefined {
+  return isRentClockReferral() ? "rent_clock" : undefined;
 }
 
 /** No personal data, calculator amounts, query strings or persistent visitor IDs. */

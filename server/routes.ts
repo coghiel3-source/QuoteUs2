@@ -1,7 +1,7 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { insertUserSchema, insertQuoteSchema, insertActivitySchema, rgInvoices, rgClaims } from "@shared/schema";
+import { insertUserSchema, insertActivitySchema, rgInvoices, rgClaims } from "@shared/schema";
 import { db } from "./db";
 import { z } from "zod";
 import { sendEmail, generateNewLeadEmail, generateAssignmentEmail, generateStatusChangeEmail, generateThankYouEmail, clearSmtpCache, generatePasswordResetEmail } from "./email";
@@ -19,6 +19,7 @@ import { completedSignerRecords, completionCopyMessage, isDuplicateSigningSubmis
 import { renderCompletedPdf } from "./completedPdf";
 import { renderRgEligibilityHtml, renderRgEligibilityText } from "@shared/rgInvoiceEligibility";
 import { createAdMediaUpload } from "./adMedia";
+import { parseQuoteSubmission } from "./quoteIntake";
 
 const COMPLETION_CC = "rgprocessing@quoteus.ca";
 const escapeEmailHtml = (value: string) => value.replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
@@ -843,7 +844,7 @@ export async function registerRoutes(
   // Create quote/lead
   app.post("/api/quotes", async (req, res) => {
     try {
-      const quoteData = insertQuoteSchema.parse(req.body);
+      const quoteData = parseQuoteSubmission(req.body);
       const quote = await storage.createQuote(quoteData);
       
       // Create initial activity log
