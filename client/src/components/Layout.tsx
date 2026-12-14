@@ -81,7 +81,6 @@ export default function Layout({ children }: { children: React.ReactNode }) {
     { href: "/pet", label: "Pet" },
     { href: "/mortgage", label: "Mortgage" },
     { href: "/rent-guarantee", label: "Rent Guarantee" },
-    { href: "/guides", label: "Guides & Tools" },
     { href: "/compare", label: "Compare" },
   ];
 
@@ -196,6 +195,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
                 <li><Link href="/rent-guarantee" className="hover:text-white transition-colors">Rent Guarantee</Link></li>
                 <li><Link href="/rent-clock" className="hover:text-white transition-colors">The Rent Clock</Link></li>
                 <li><Link href="/rent-guarantee-guide" className="hover:text-white transition-colors">Landlord Rent Guarantee Guide</Link></li>
+                <li><Link href="/guides" className="hover:text-white transition-colors">Guides &amp; Tools</Link></li>
                 <li><Link href="/compare" className="hover:text-white transition-colors">Compare Quotes</Link></li>
               </ul>
             </div>
