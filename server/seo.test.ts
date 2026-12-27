@@ -34,7 +34,7 @@ test("each public route has unique first-response metadata and canonical", () =>
     assert.ok(html.includes('name="twitter:description"'));
     assert.ok(html.includes('"@type":"Organization"'));
     assert.ok(html.includes('"@type":"WebSite"'));
-    assert.doesNotMatch(html, /FAQPage|BreadcrumbList|aggregateRating|google-site-verification/);
+    assert.doesNotMatch(html, /aggregateRating|google-site-verification/);
     titles.add(metadata.title);
     descriptions.add(metadata.description);
   }
@@ -95,6 +95,9 @@ test("service structured data describes public quote requests without invented s
     const match = html.match(/<script id="seo-structured-data" type="application\/ld\+json">(.*?)<\/script>/s);
     assert.ok(match);
     assert.deepEqual(JSON.parse(match[1]), data);
+    const faq = graph.find(node => node["@type"] === "FAQPage") as any;
+    assert.equal(faq?.mainEntity.length ?? 0, service.faqs.length);
+    assert.ok(graph.some(node => node["@type"] === "BreadcrumbList"));
     assert.match(html, /max-image-preview:large/);
     assert.match(html, /max-snippet:-1/);
     assert.match(html, /og:locale" content="en_CA/);

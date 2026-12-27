@@ -11,6 +11,10 @@
 
 These are discovery improvements, not a top-ranking guarantee. They cannot make ChatGPT, Google or another service recommend QuoteUs.ca.
 
+## Common questions and breadcrumbs
+
+Eight insurance pages show short customer questions and answers, tagged as FAQPage to match the visible text (Rent Guarantee keeps its existing FAQ section). Nine service pages have a visible breadcrumb with BreadcrumbList markup. Google limits FAQ rich results to few sites, so expect clearer content rather than a new search-result display. Have a licensed broker review the wording.
+
 ## What the official guidance says
 
 - [Google: AI features and your website](https://developers.google.com/search/docs/appearance/ai-features): normal search requirements apply; there is no special AI schema or machine-readable file required.

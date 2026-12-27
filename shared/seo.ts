@@ -63,12 +63,25 @@ export function structuredDataForPage(path: string) {
         "@type": path === "/guides" ? "CollectionPage" : "WebPage",
         "@id": `${url}#webpage`, url, name: page.title, description: page.description,
         inLanguage: "en-CA", isPartOf: { "@id": siteId },
-        ...(service ? { mainEntity: { "@id": `${url}#service` } } : {}),
+        ...(service ? { mainEntity: { "@id": `${url}#service` }, breadcrumb: { "@id": `${url}#breadcrumb` } } : {}),
       },
       ...(service ? [{
         "@type": "Service", "@id": `${url}#service`, url,
         name: service.name, serviceType: service.name, description: service.summary,
         provider: { "@id": organizationId },
+      }, {
+        "@type": "BreadcrumbList", "@id": `${url}#breadcrumb`,
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "Home", item: `${SEO_ORIGIN}/` },
+          { "@type": "ListItem", position: 2, name: service.label, item: url },
+        ],
+      }] : []),
+      // Must match the questions shown on the page (see ServiceDiscovery).
+      ...(service?.faqs.length ? [{
+        "@type": "FAQPage", "@id": `${url}#faq`, url,
+        mainEntity: service.faqs.map(({ question, answer }) => ({
+          "@type": "Question", name: question, acceptedAnswer: { "@type": "Answer", text: answer },
+        })),
       }] : []),
     ],
   };

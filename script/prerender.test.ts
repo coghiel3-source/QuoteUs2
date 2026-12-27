@@ -64,6 +64,11 @@ test("the resource centre links to existing resources and quote form targets in 
 test("service summaries and disclosure are visible in initial HTML, not just structured data", () => {
   for (const [path, facts] of Object.entries(serviceFacts)) {
     assert.ok(pages[path].includes(facts.summary), path);
+    assert.match(pages[path], /aria-label="Breadcrumb"/);
+    for (const { question, answer } of facts.faqs) {
+      assert.ok(pages[path].includes(question), question);
+      assert.ok(pages[path].includes(answer), answer);
+    }
     assert.ok(pages[path].includes(marketplaceDisclosure), path);
     assert.match(pages[path], /id="service-details-title"/);
     assert.match(pages[path], /href="\/guides"/);
