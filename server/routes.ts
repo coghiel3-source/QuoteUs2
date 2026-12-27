@@ -20,6 +20,7 @@ import { renderCompletedPdf } from "./completedPdf";
 import { renderRgEligibilityHtml, renderRgEligibilityText } from "@shared/rgInvoiceEligibility";
 import { createAdMediaUpload } from "./adMedia";
 import { parseQuoteSubmission } from "./quoteIntake";
+import { createLoginHandler } from "./authLogin";
 
 const COMPLETION_CC = "rgprocessing@quoteus.ca";
 const escapeEmailHtml = (value: string) => value.replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
@@ -457,96 +458,16 @@ export async function registerRoutes(
   // ===== USER / AUTH ROUTES =====
   
   // Login (checks email + password; returns twoFactorRequired if 2FA is enabled)
-  app.post("/api/auth/login", async (req, res) => {
-    try {
-      const { email, role, password } = req.body;
-      
-      if (!email) {
-        return res.status(400).json({ error: "Email is required" });
-      }
-      
-      const user = await storage.getUserByEmail(email);
-      
-      if (!user) {
-        return res.status(404).json({ error: "User not found" });
-      }
-      
-      if (role && user.role !== role) {
-        return res.status(403).json({ error: "Invalid role" });
-      }
-
-      if (password && user.password) {
-        const isHashed = user.password.startsWith('$2a$') || user.password.startsWith('$2b$');
-        if (isHashed) {
-          const valid = await bcrypt.compare(password, user.password);
-          if (!valid) {
-            return res.status(401).json({ error: "Invalid password" });
-          }
-        } else {
-          if (password !== user.password) {
-            return res.status(401).json({ error: "Invalid password" });
-          }
-        }
-      }
-
-      // Determine if OTP is required: per-user 2FA OR admin role-based OTP policy
-      let otpRequired = (user as any).twoFactorEnabled;
-
-      if (!otpRequired) {
-        // Check admin role-based OTP settings for this user's role
-        const allOtpSettings = await storage.getAllOtpSettings();
-        const roleSetting = allOtpSettings.find(s => s.role === user.role);
-        if (roleSetting?.enabled) {
-          const lastVerified: Date | null = (user as any).otpLastVerified ? new Date((user as any).otpLastVerified) : null;
-          const now = new Date();
-          if (!lastVerified) {
-            otpRequired = true;
-          } else {
-            const msSince = now.getTime() - lastVerified.getTime();
-            const hoursSince = msSince / (1000 * 60 * 60);
-            if (roleSetting.frequency === 'always') otpRequired = true;
-            else if (roleSetting.frequency === 'daily' && hoursSince >= 24) otpRequired = true;
-            else if (roleSetting.frequency === 'weekly' && hoursSince >= 168) otpRequired = true;
-            else if (roleSetting.frequency === 'monthly' && hoursSince >= 720) otpRequired = true;
-          }
-        }
-      }
-
-      if (otpRequired) {
-        const otp = Math.floor(100000 + Math.random() * 900000).toString();
-        const expiry = new Date(Date.now() + 10 * 60 * 1000); // 10 minutes
-        await storage.updateUser(user.id, { twoFactorCode: otp, twoFactorCodeExpiry: expiry } as any);
-
-        const emailHtml = `
-          <div style="font-family:sans-serif;max-width:480px;margin:0 auto;padding:24px">
-            <h2 style="color:#1e3a5f;margin-bottom:8px">QuoteUs.ca — Login Verification</h2>
-            <p style="color:#555;margin-bottom:20px">Use the code below to complete your sign-in. It expires in <strong>10 minutes</strong>.</p>
-            <div style="background:#f0f4ff;border:2px solid #3b5bdb;border-radius:12px;padding:24px;text-align:center;margin-bottom:20px">
-              <span style="font-size:36px;font-weight:bold;letter-spacing:8px;color:#1e3a5f">${otp}</span>
-            </div>
-            <p style="color:#888;font-size:13px">If you did not attempt to log in, please ignore this email and consider changing your password.</p>
-          </div>`;
-
-        const sent = await sendEmail({
-          to: user.email,
-          subject: "QuoteUs.ca — Your Login Code",
-          html: emailHtml,
-          deliveryTimeoutMs: 25000,
-        });
-
-        if (!sent) {
-          return res.status(503).json({
-            error: "We couldn't send your verification email. Please try again shortly. If this continues, contact QuoteUs support so they can check email delivery.",
-          });
-        }
-        return res.json({ twoFactorRequired: true, userId: user.id });
-      }
-      
-      res.json(safeUser(user));
-    } catch (error: any) {
-      res.status(500).json({ error: error.message });
-    }
-  });
+  app.post(
+    "/api/auth/login",
+    createLoginHandler({
+      getUserByEmail: (email) => storage.getUserByEmail(email),
+      updateUser: (id, data) => storage.updateUser(id, data as any),
+      getAllOtpSettings: () => storage.getAllOtpSettings(),
+      sendEmail,
+      safeUser,
+    })
+  );
 
   // ── 2FA Routes (Email OTP) ───────────────────────────────────────────────────
 

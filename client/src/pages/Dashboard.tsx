@@ -126,7 +126,7 @@ export default function DashboardPage() {
     const fields = new FormData(e.currentTarget);
     const submittedEmail = String(fields.get("email") || "").trim();
     const submittedPassword = String(fields.get("password") || "");
-    if (!submittedEmail || !submittedPassword) {
+    if (!submittedEmail || !submittedPassword.trim()) {
       setLoginError("Enter your email address and password to continue.");
       return;
     }
@@ -347,7 +347,10 @@ export default function DashboardPage() {
                 <Button type="submit" disabled={isLoggingIn} className="w-full bg-primary hover:bg-primary/90">
                   {isLoggingIn ? "Signing in — please wait…" : "Login"}
                 </Button>
-                <div className="text-center text-sm">
+                <div className="flex flex-col items-center gap-2 text-center text-sm">
+                  <Link href="/forgot-password" className="text-muted-foreground hover:text-accent hover:underline">
+                    Forgot or need to set a password?
+                  </Link>
                   <button type="button" onClick={() => setIsRegistering(true)} className="text-accent hover:underline">
                     New Broker? Create Profile
                   </button>

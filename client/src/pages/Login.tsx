@@ -6,7 +6,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { useToast } from "@/hooks/use-toast";
 import { Lock, Mail, Eye, EyeOff, Briefcase, ShieldCheck, ArrowLeft } from "lucide-react";
 import { useState, useRef, useEffect } from "react";
-import { useLocation } from "wouter";
+import { Link, useLocation } from "wouter";
 
 import { useAuth } from "@/lib/AuthContext";
 
@@ -53,7 +53,7 @@ export default function LoginPage() {
     const fields = new FormData(event.currentTarget);
     const email = String(fields.get("email") || "").trim();
     const password = String(fields.get("password") || "");
-    if (!email || !password) {
+    if (!email || !password.trim()) {
       setAuthError("Enter your email address and password to continue.");
       return;
     }
@@ -309,6 +309,11 @@ export default function LoginPage() {
                 <Button type="submit" className="w-full bg-accent hover:bg-accent/90 text-white text-lg h-12" disabled={isSubmitting} data-testid="button-login">
                   {isSubmitting ? "Signing in — please wait…" : "Log In"}
                 </Button>
+              </div>
+              <div className="text-center text-sm pt-1">
+                <Link href="/forgot-password" className="text-accent hover:underline" data-testid="link-forgot-password">
+                  Forgot or need to set a password?
+                </Link>
               </div>
             </form>
           </CardContent>

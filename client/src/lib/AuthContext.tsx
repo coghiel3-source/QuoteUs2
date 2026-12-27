@@ -56,7 +56,7 @@ interface AuthContextType {
   users: User[];
   loading: boolean;
   pendingTwoFactor: { userId: string; role?: User['role']; previewCode?: string } | null;
-  login: (email: string, role: 'admin' | 'manager' | 'broker' | 'customer' | 'rep', password?: string) => Promise<boolean | 'twoFactor'>;
+  login: (email: string, role: User['role'], password: string) => Promise<boolean | 'twoFactor'>;
   verifyTwoFactor: (token: string) => Promise<boolean>;
   loginWithGoogle: (userId: string) => Promise<boolean>;
   logout: () => void;
@@ -261,7 +261,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     initializeAuth();
   }, []);
 
-  const login = async (email: string, role: 'admin' | 'manager' | 'broker' | 'customer' | 'rep', password?: string): Promise<boolean | 'twoFactor'> => {
+  const login = async (email: string, role: User['role'], password: string): Promise<boolean | 'twoFactor'> => {
+    const normalizedEmail = email.trim();
+    if (!normalizedEmail || typeof password !== 'string' || password.trim().length === 0) {
+      throw new Error("Enter your email address and password to continue.");
+    }
+
+    setPendingTwoFactor(null);
+
     // AbortController works on older mobile Safari versions that lack
     // AbortSignal.timeout. Always release the timer once the request settles.
     const controller = new AbortController();
@@ -269,7 +276,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     try {
       const response = await apiRequest<any>('/auth/login', {
         method: 'POST',
-        body: JSON.stringify({ email, role, password }),
+        body: JSON.stringify({ email: normalizedEmail, role, password }),
         signal: controller.signal,
       });
 
