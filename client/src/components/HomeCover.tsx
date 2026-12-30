@@ -3,13 +3,13 @@ import coverImage from "@/assets/home-cover.webp";
 
 // Hotspot positions are percentages of the artwork, so never crop the image.
 const hotspots = [
-  { href: "/", label: "QuoteUs.ca homepage", left: 3.99543, top: 4.01338, width: 41.09589, height: 21.18172 },
-  { href: "/auto", label: "Auto insurance quote", left: 2.85388, top: 52.39688, width: 7.02055, height: 14.49275 },
-  { href: "/home-insurance", label: "Home insurance quote", left: 9.93151, top: 52.39688, width: 7.81963, height: 14.49275 },
-  { href: "/business", label: "Business insurance quote", left: 17.80822, top: 52.39688, width: 7.87671, height: 14.49275 },
-  { href: "/travel", label: "Travel insurance quote", left: 25.74201, top: 52.39688, width: 7.81963, height: 14.49275 },
-  { href: "/tenant", label: "Tenant insurance quote", left: 33.61872, top: 52.39688, width: 7.36301, height: 14.49275 },
-  { href: "/auto", label: "Get your quote today", left: 5.19406, top: 73.69008, width: 32.81963, height: 10.59086 },
+  { href: "/", label: "QuoteUs.ca homepage", left: 4.10724, top: 3.9019, width: 40.33086, height: 21.18172 },
+  { href: "/auto", label: "Auto insurance quote", left: 2.79521, top: 53.40022, width: 7.07359, height: 13.37793 },
+  { href: "/home-insurance", label: "Home insurance quote", left: 9.98289, top: 53.40022, width: 7.75813, height: 13.37793 },
+  { href: "/business", label: "Business insurance quote", left: 17.85511, top: 53.40022, width: 7.87222, height: 13.37793 },
+  { href: "/travel", label: "Travel insurance quote", left: 25.84141, top: 53.40022, width: 7.70108, height: 13.37793 },
+  { href: "/tenant", label: "Tenant insurance quote", left: 33.65659, top: 53.40022, width: 7.35881, height: 13.37793 },
+  { href: "/auto", label: "Get your quote today", left: 5.13406, top: 74.13601, width: 32.915, height: 10.70234 },
 ];
 
 const mobileLinks = [
@@ -24,10 +24,10 @@ export default function HomeCover() {
   return (
     <section aria-labelledby="home-cover-title" className="bg-white">
       <h1 id="home-cover-title" className="sr-only">Compare Insurance Quotes in Minutes</h1>
-      <div className="relative mx-auto max-w-[1752px] leading-none">
+      <div className="relative mx-auto max-w-[1753px] leading-none">
         <img
           src={coverImage}
-          width={1752}
+          width={1753}
           height={897}
           className="block h-auto w-full"
           alt="QuoteUs.ca: Compare insurance quotes in minutes. Auto, home, business, travel and tenant insurance. Get your quote today."
