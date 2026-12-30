@@ -56,7 +56,7 @@ test("client source does not depend on workspace-only attachments", () => {
   checkDirectory("client/src");
   for (const filename of [
     "client/src/assets/quoteus-logo.png",
-    "client/src/assets/home-hero.jpg",
+    "client/src/assets/home-cover.webp",
   ]) {
     assert.ok(fs.statSync(filename).size > 0, `${filename} must be included in the build`);
   }

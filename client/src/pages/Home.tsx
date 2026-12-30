@@ -3,11 +3,11 @@ import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Car, Home, Briefcase, Plane, Heart, Dog, Building2, ChevronRight, CheckCircle2, ShieldCheck, DollarSign, Landmark, KeyRound } from "lucide-react";
-import defaultHeroImage from "@/assets/home-hero.jpg";
+import HomeCover from "@/components/HomeCover";
 import { useSeo } from "@/hooks/use-seo";
 
 export default function HomePage() {
-  const [heroImage, setHeroImage] = useState<string>(defaultHeroImage);
+  const [heroImage, setHeroImage] = useState<string | null>(null);
   useEffect(() => {
     fetch("/api/settings/hero-image")
       .then((r) => (r.ok ? r.json() : null))
@@ -33,7 +33,8 @@ export default function HomePage() {
 
   return (
     <div className="flex flex-col gap-16 pb-20">
-      {/* Hero Section */}
+      {/* Hero: an image uploaded by an administrator replaces the default cover. */}
+      {!heroImage ? <HomeCover /> : (
       <section className="relative bg-primary text-white overflow-hidden">
         <div className="absolute inset-0 z-0">
            <img src={heroImage} alt="Happy customers looking at phone" className="w-full h-full object-cover" />
@@ -76,9 +77,10 @@ export default function HomePage() {
           </div>
         </div>
       </section>
+      )}
 
       {/* Quick Access Grid */}
-      <section className="container mx-auto max-w-7xl px-4 -mt-12 relative z-30">
+      <section className={`container mx-auto max-w-7xl px-4 relative z-30 ${heroImage ? "-mt-12" : ""}`}>
         <div className="grid grid-cols-3 md:grid-cols-5 lg:grid-cols-9 gap-4">
           {products.map((p) => (
             <Link key={p.label} href={p.href} className="group">
